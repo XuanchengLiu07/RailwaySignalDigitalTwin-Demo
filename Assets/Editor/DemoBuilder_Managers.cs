@@ -16,6 +16,7 @@ namespace RailTwin.EditorTools
 
             var rm = go.AddComponent<RouteManager>();
             rm.train = train;
+            go.AddComponent<AutoDispatcher>();   // 固定交路自动发车（默认关闭，由调度面板/验证器启用）
 
             // 第5栏目：驾驶模式管理器（联锁自动 ↔ 手动驾驶）
             var dmm = go.AddComponent<DriveModeManager>();

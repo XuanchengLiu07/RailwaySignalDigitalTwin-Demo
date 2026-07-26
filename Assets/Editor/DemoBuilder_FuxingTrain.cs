@@ -21,5 +21,18 @@ namespace RailTwin.EditorTools
             go.SetActive(false);
             return tc;
         }
+
+        /// <summary>备车（列车池第2列）：同款 CR400AF，无手动驾驶组件，供多车追踪/自动调度使用。</summary>
+        static TrainController BuildSpareTrain()
+        {
+            var go = FuxingTrainBuilder.Build("Train_2", 2, true);
+            go.transform.position = new Vector3(-95f, 0f, 0f);   // 西端后方待命（隐藏）
+
+            var tc = go.AddComponent<TrainController>();
+            tc.speed = 10f;
+
+            go.SetActive(false);
+            return tc;
+        }
     }
 }

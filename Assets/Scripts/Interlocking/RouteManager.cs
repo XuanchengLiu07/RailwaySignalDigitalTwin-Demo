@@ -5,9 +5,11 @@ using UnityEngine;
 namespace RailTwin
 {
     /// <summary>
-    /// 联锁进路管理器（Demo核心）：
-    /// 办理进路 → 检查区段空闲 → 道岔转换 → 进路锁闭 → 信号开放；
-    /// 列车发车 → 逐区段占用/出清 → 到达后信号关闭、道岔解锁。
+    /// 联锁进路管理器（多进路并发版）：
+    /// 办理进路 → 敌对进路检查 → 区段空闲检查 → 道岔转换 → 进路锁闭 → 信号开放；
+    /// 列车发车 → 逐区段占用/出清 → 到达后本进路信号关闭、道岔解锁。
+    /// 敌对进路判定：共用任一区段，或共用道岔但要求位置不同。
+    /// 同一进路同一时刻只允许一列车（站间闭塞简化模型），冲突的办理自动排队由 AutoDispatcher 负责。
     /// </summary>
     public class RouteManager : MonoBehaviour
     {
@@ -16,28 +18,74 @@ namespace RailTwin
         [Header("进路表（由场景搭建脚本配置）")]
         public List<RouteDef> routes = new List<RouteDef>();
 
-        [Header("列车")]
+        [Header("列车池（0=主列车，带手动驾驶）")]
+        public List<TrainController> trains = new List<TrainController>();
+
+        /// <summary>主列车（兼容字段：场景搭建/相机/验证器使用，约定=trains[0]）</summary>
         public TrainController train;
 
-        public RouteDef CurrentRoute { get; private set; }
-        public bool RouteEstablished { get; private set; }
-        public bool TrainRunning { get; private set; }
+        /// <summary>一条活动进路：已办理（可能仍在转换道岔）/已建立/运行中</summary>
+        public class ActiveRoute
+        {
+            public RouteDef route;
+            public TrainController train;       // null=未发车
+            public bool established;            // 进路建立完成（信号已开放）
+            public bool running;                // 列车已发车
+        }
+
+        /// <summary>全部活动进路（按办理顺序）</summary>
+        public readonly List<ActiveRoute> activeRoutes = new List<ActiveRoute>();
+
+        // ===== 兼容属性（聚合语义，供 UI/验证器/模式管理器）=====
+        public RouteDef CurrentRoute => activeRoutes.Count > 0 ? activeRoutes[0].route : null;
+        public bool RouteEstablished => activeRoutes.Exists(a => a.established);
+        public bool TrainRunning => activeRoutes.Exists(a => a.running);
 
         void Awake() => Instance = this;
+
+        /// <summary>敌对进路判定：共用区段，或共用道岔但位置要求不同</summary>
+        public static bool ConflictsWith(RouteDef a, RouteDef b)
+        {
+            foreach (var s in a.sectionIds)
+                if (b.sectionIds.Contains(s)) return true;
+            foreach (var ta in a.turnoutReqs)
+                foreach (var tb in b.turnoutReqs)
+                    if (ta.turnoutId == tb.turnoutId && ta.position != tb.position) return true;
+            return false;
+        }
+
+        /// <summary>与全部活动进路的敌对检查</summary>
+        public bool ConflictsWithActive(RouteDef route)
+        {
+            foreach (var ar in activeRoutes)
+                if (ConflictsWith(ar.route, route)) return true;
+            return false;
+        }
 
         /// <summary>办理进路（UI按钮调用，index为进路表下标）</summary>
         public void EstablishRoute(int index)
         {
             if (DriveModeManager.Instance != null && DriveModeManager.Instance.IsManual)
             { LogManager.Log("[联锁] 手动驾驶模式下无法办理进路，请先在「信号与列车联动」切回联锁自动"); return; }
-            if (TrainRunning) { LogManager.Log("[联锁] 列车运行中，禁止办理进路"); return; }
-            if (RouteEstablished) { LogManager.Log("[联锁] 已有进路建立，请先复位再办理"); return; }
             if (index < 0 || index >= routes.Count) return;
-            StartCoroutine(EstablishRoutine(routes[index]));
+            TryEstablish(routes[index]);
+        }
+
+        /// <summary>尝试办理进路（UI与自动调度共用）：敌对→拒绝并记录；受理→异步建立</summary>
+        public bool TryEstablish(RouteDef route)
+        {
+            if (activeRoutes.Exists(a => a.route == route))
+            { LogManager.Log($"[联锁] 进路「{route.routeName}」已在活动状态，请勿重复办理"); return false; }
+            if (ConflictsWithActive(route))
+            { LogManager.Log($"[联锁] 敌对进路防护：「{route.routeName}」与活动进路冲突，暂缓办理"); return false; }
+            StartCoroutine(EstablishRoutine(route));
+            return true;
         }
 
         IEnumerator EstablishRoutine(RouteDef route)
         {
+            var ar = new ActiveRoute { route = route };
+            activeRoutes.Add(ar);
             LogManager.Log($"[联锁] 开始办理进路：{route.routeName}");
 
             // 1. 检查进路内区段空闲
@@ -47,6 +95,7 @@ namespace RailTwin
                 if (sec != null && sec.state == SectionState.Occupied)
                 {
                     LogManager.Log($"[联锁] 办理失败：区段 {sec.deviceName} 占用中");
+                    activeRoutes.Remove(ar);
                     yield break;
                 }
             }
@@ -59,6 +108,7 @@ namespace RailTwin
                 if (!t.CanSwitch)
                 {
                     LogManager.Log($"[联锁] 办理失败：道岔 {t.deviceName} 被锁闭");
+                    activeRoutes.Remove(ar);
                     yield break;
                 }
                 if (t.position != req.position)
@@ -71,6 +121,7 @@ namespace RailTwin
                     if (!ok)
                     {
                         LogManager.Log($"[联锁] 办理失败：道岔 {t.deviceName} 转换失败");
+                        activeRoutes.Remove(ar);
                         yield break;
                     }
                     LogManager.Log($"[联锁] 道岔 {t.deviceName} 已就位");
@@ -97,49 +148,59 @@ namespace RailTwin
                 sig.approachLocked = true;
             }
 
-            CurrentRoute = route;
-            RouteEstablished = true;
+            ar.established = true;
             string aspectName = route.aspect == SignalAspect.Green ? "绿灯" : "黄灯";
             LogManager.Log($"[联锁] 进路「{route.routeName}」建立完成，{sig?.deviceName} 开放{aspectName}，可以发车");
         }
 
-        /// <summary>发车（UI按钮调用）</summary>
-        public void DispatchTrain()
+        /// <summary>发车（UI按钮调用）：取最早建立未发车的进路，分配空闲列车</summary>
+        public void DispatchTrain() => DispatchTrain(null);
+
+        /// <summary>发车（可指定用车）：preferred 空闲时优先使用，否则取首列空闲车</summary>
+        public void DispatchTrain(TrainController preferred)
         {
             if (DriveModeManager.Instance != null && DriveModeManager.Instance.IsManual)
             { LogManager.Log("[联锁] 手动驾驶模式下无法发车，请先在「信号与列车联动」切回联锁自动"); return; }
-            if (!RouteEstablished) { LogManager.Log("[行车] 进路未建立，无法发车"); return; }
-            if (TrainRunning) { LogManager.Log("[行车] 列车已在运行中"); return; }
-            if (train == null) { LogManager.Log("[行车] 列车未配置"); return; }
-            StartCoroutine(DispatchRoutine());
+            var ar = activeRoutes.Find(a => a.established && !a.running);
+            if (ar == null) { LogManager.Log("[行车] 进路未建立，无法发车"); return; }
+            var idle = preferred != null && !preferred.gameObject.activeSelf ? preferred : FindIdleTrain();
+            if (idle == null) { LogManager.Log("[行车] 暂无空闲列车，请等待在途列车到达"); return; }
+            StartCoroutine(DispatchRoutine(ar, idle));
         }
 
-        IEnumerator DispatchRoutine()
+        /// <summary>找空闲列车（未激活即空闲）</summary>
+        public TrainController FindIdleTrain()
         {
-            TrainRunning = true;
-            LogManager.Log($"[行车] 列车沿进路「{CurrentRoute.routeName}」发车");
+            foreach (var t in trains)
+                if (t != null && !t.gameObject.activeSelf) return t;
+            return null;
+        }
+
+        IEnumerator DispatchRoutine(ActiveRoute ar, TrainController tc)
+        {
+            ar.train = tc;
+            ar.running = true;
+            LogManager.Log($"[行车] 列车沿进路「{ar.route.routeName}」发车");
 
             bool arrived = false;
-            train.RunRoute(CurrentRoute, () => arrived = true);
+            tc.RunRoute(ar.route, () => arrived = true);
             yield return new WaitUntil(() => arrived);
 
-            // 列车到达：关闭信号、解锁道岔（区段已由列车逐段出清）
-            var sig = DeviceManager.Instance.Get<SignalLight>(CurrentRoute.startSignalId);
+            // 列车到达：关闭本进路信号、解锁本进路道岔（区段已由列车逐段出清）
+            var sig = DeviceManager.Instance.Get<SignalLight>(ar.route.startSignalId);
             if (sig != null)
             {
                 sig.SetAspect(SignalAspect.Red);
                 sig.approachLocked = false;
             }
-            foreach (var req in CurrentRoute.turnoutReqs)
+            foreach (var req in ar.route.turnoutReqs)
             {
                 var t = DeviceManager.Instance.Get<Turnout>(req.turnoutId);
                 if (t != null) t.locked = false;
             }
 
-            LogManager.Log($"[行车] 列车到达，进路「{CurrentRoute.routeName}」解锁，信号机关闭");
-            CurrentRoute = null;
-            RouteEstablished = false;
-            TrainRunning = false;
+            LogManager.Log($"[行车] 列车到达，进路「{ar.route.routeName}」解锁，信号机关闭");
+            activeRoutes.Remove(ar);
         }
 
         /// <summary>复位全部设备（UI按钮调用）</summary>
@@ -157,8 +218,7 @@ namespace RailTwin
                     s.manualOverride = false;   // 清除人工变灯标记
                 }
             }
-            CurrentRoute = null;
-            RouteEstablished = false;
+            activeRoutes.Clear();
             LogManager.Log("[系统] 全部设备已复位");
         }
     }

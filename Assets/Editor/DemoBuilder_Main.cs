@@ -44,10 +44,13 @@ namespace RailTwin.EditorTools
             BuildStation();
             BuildBasicZone();   // 北侧联动演示区（入门版信号-列车联动，与站场联锁形成梯度）
             var train = BuildTrain();
+            var spare = BuildSpareTrain();
             var managers = BuildManagers(train);
+            var rmgr = managers.GetComponent<RouteManager>();
+            rmgr.trains = new List<TrainController> { train, spare };   // 列车池（0=主车）
             BuildCameraAndLight(train);
             BuildUI(managers.GetComponent<WeatherService>());
-            ConfigureRoutes(managers.GetComponent<RouteManager>());
+            ConfigureRoutes(rmgr);
 
             EditorSceneManager.SaveScene(scene, ScenePath);
             EditorBuildSettings.scenes = new[] { new EditorBuildSettingsScene(ScenePath, true) };
