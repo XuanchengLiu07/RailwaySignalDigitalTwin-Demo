@@ -49,6 +49,24 @@ namespace RailTwin
             flying = StartCoroutine(FlyRoutine(poses[poseIndex]));
         }
 
+        /// <summary>
+        /// 飞行定位到任意世界坐标（第六板块「高铁站控制室」2D下钻联动调用）。
+        /// 保持当前水平角，以指定距离/俯角观察目标；纯增量方法，不影响预设机位与手动控制。
+        /// </summary>
+        public void FocusOn(Vector3 worldPos, float dist = 28f, float pitchAngle = 42f)
+        {
+            var pose = new CameraPose
+            {
+                name = "下钻定位",
+                target = worldPos,
+                yaw = yaw,
+                pitch = Mathf.Clamp(pitchAngle, 8f, 85f),
+                distance = Mathf.Clamp(dist, minDist, maxDist),
+            };
+            if (flying != null) StopCoroutine(flying);
+            flying = StartCoroutine(FlyRoutine(pose));
+        }
+
         IEnumerator FlyRoutine(CameraPose pose)
         {
             Vector3 fromTarget = target;

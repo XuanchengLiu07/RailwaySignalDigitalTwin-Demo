@@ -4,11 +4,12 @@ using UnityEngine;
 namespace RailTwin
 {
     /// <summary>
-    /// 2D 调度台·路网示意图（高德地图风）：
-    /// 屏幕空间直接绘制——深色底+亮色线路；线路光带、车站节点、站名标注、
-    /// 列车光点实时移动、区间占/闲着色。滚轮缩放、左键拖动平移。
-    /// M 键在 2D调度图 与 3D跟线相机 间切换。
+    /// [DEPRECATED 留档] Network.unity 专用 2D 调度图初版实验：
+    /// 因在独立场景中关闭主相机导致 Game 视图黑屏，已废弃。
+    /// 第六板块「高铁站控制室」由 DispatchRoomPanel（主场景 OnGUI 路线）取代，
+    /// 路网模拟由 NetworkSimulator（纯数据）承担，本类不再参与任何场景。
     /// </summary>
+    [System.Obsolete("已废弃：第六板块改用 DispatchRoomPanel（主场景 OnGUI 路线），本类仅留档")]
     public class DispatcherMap : MonoBehaviour
     {
         [Header("数据源")]
