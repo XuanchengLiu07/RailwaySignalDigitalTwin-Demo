@@ -17,6 +17,9 @@ namespace RailTwin
         public List<StationNode> stations = new List<StationNode>();
         public List<BlockData> blocks = new List<BlockData>();
         public List<TimetableEntry> timetable = new List<TimetableEntry>();
+        // 线路走向（2D 调度图与 3D 场景共用）：带拐点的折线，上下行分线
+        public List<Vec2XZ> downPath = new List<Vec2XZ>();   // 下行线（站1→站N）
+        public List<Vec2XZ> upPath = new List<Vec2XZ>();     // 上行线（站N→站1）
     }
 
     /// <summary>线路上的车站节点（按下行方向排序）</summary>
@@ -25,7 +28,8 @@ namespace RailTwin
     {
         public string stationId;
         public string stationName;
-        public float chainage;          // 场景里程标（站中心 X 坐标，米）
+        public float chainage;          // 场景里程标（兼容旧字段：站中心 X 坐标）
+        public Vec2XZ pos;              // 站中心二维坐标（线网图/3D 共用，优先于 chainage）
         public string layoutResource;   // 该站 StationLayoutData 的 Resources 路径（不含扩展名）
     }
 
@@ -38,6 +42,8 @@ namespace RailTwin
         public string toStation;        // stationId
         public float length;            // 场景长度（米）
         public float maxSpeed = 15f;    // 区间限速（m/s，场景尺度）
+        // 区间走向（可选，为空则用线路 downPath/upPath 插值）
+        public List<Vec2XZ> path;
     }
 
     /// <summary>固定交路时刻表条目：一列车的一次完整运行（到达终点后可折返循环）</summary>

@@ -2,15 +2,27 @@
   "lineId": "JJ",
   "lineName": "京津城际（教学简化虚构版）",
   "stations": [
-    { "stationId": "BJN", "stationName": "北京南", "chainage": 0.0,    "layoutResource": "Data/Station_DigitalTwin" },
-    { "stationId": "YZ",  "stationName": "亦庄",   "chainage": 400.0,  "layoutResource": "Data/Station_DigitalTwin" },
-    { "stationId": "WQ",  "stationName": "武清",   "chainage": 900.0,  "layoutResource": "Data/Station_DigitalTwin" },
-    { "stationId": "TJ",  "stationName": "天津",   "chainage": 1500.0, "layoutResource": "Data/Station_DigitalTwin" }
+    { "stationId": "BJN", "stationName": "北京南", "chainage": 0.0,    "pos": { "x": 0.0, "z": 0.0 },       "layoutResource": "Data/Station_DigitalTwin" },
+    { "stationId": "YZ",  "stationName": "亦庄",   "chainage": 400.0,  "pos": { "x": 380.0, "z": 60.0 },    "layoutResource": "Data/Station_DigitalTwin" },
+    { "stationId": "WQ",  "stationName": "武清",   "chainage": 900.0,  "pos": { "x": 820.0, "z": -80.0 },   "layoutResource": "Data/Station_DigitalTwin" },
+    { "stationId": "TJ",  "stationName": "天津",   "chainage": 1500.0, "pos": { "x": 1380.0, "z": 40.0 },   "layoutResource": "Data/Station_DigitalTwin" }
   ],
   "blocks": [
     { "blockId": "BJN-YZ", "fromStation": "BJN", "toStation": "YZ", "length": 400.0, "maxSpeed": 15.0 },
     { "blockId": "YZ-WQ",  "fromStation": "YZ",  "toStation": "WQ", "length": 500.0, "maxSpeed": 15.0 },
     { "blockId": "WQ-TJ",  "fromStation": "WQ",  "toStation": "TJ", "length": 600.0, "maxSpeed": 15.0 }
+  ],
+  "downPath": [
+    { "x": -80.0, "z": 0.0 },   { "x": 0.0, "z": 0.0 },     { "x": 140.0, "z": 8.0 },
+    { "x": 260.0, "z": 48.0 },  { "x": 380.0, "z": 60.0 },  { "x": 520.0, "z": 40.0 },
+    { "x": 660.0, "z": -20.0 }, { "x": 820.0, "z": -80.0 }, { "x": 980.0, "z": -60.0 },
+    { "x": 1180.0, "z": 0.0 },  { "x": 1380.0, "z": 40.0 }, { "x": 1460.0, "z": 44.0 }
+  ],
+  "upPath": [
+    { "x": 1460.0, "z": 36.0 }, { "x": 1380.0, "z": 32.0 }, { "x": 1180.0, "z": -8.0 },
+    { "x": 980.0, "z": -68.0 }, { "x": 820.0, "z": -88.0 }, { "x": 660.0, "z": -28.0 },
+    { "x": 520.0, "z": 32.0 },  { "x": 380.0, "z": 52.0 },  { "x": 260.0, "z": 40.0 },
+    { "x": 140.0, "z": 0.0 },   { "x": 0.0, "z": -8.0 },    { "x": -80.0, "z": -8.0 }
   ],
   "timetable": [
     {
@@ -18,13 +30,13 @@
       "direction": 0,
       "startStation": "BJN",
       "endStation": "TJ",
-      "turnaround": 60.0,
+      "turnaround": 25.0,
       "loop": true,
       "stops": [
-        { "stationId": "BJN", "arrive": 0.0,   "depart": 60.0,  "routeId": "R_I" },
-        { "stationId": "YZ",  "arrive": 120.0, "depart": 130.0, "routeId": "R_I" },
-        { "stationId": "WQ",  "arrive": 210.0, "depart": 220.0, "routeId": "R_I" },
-        { "stationId": "TJ",  "arrive": 300.0, "depart": 0.0,   "routeId": "R_I" }
+        { "stationId": "BJN", "arrive": 0.0,   "depart": 10.0,  "routeId": "R_I" },
+        { "stationId": "YZ",  "arrive": 38.0,  "depart": 44.0,  "routeId": "R_I" },
+        { "stationId": "WQ",  "arrive": 78.0,  "depart": 84.0,  "routeId": "R_I" },
+        { "stationId": "TJ",  "arrive": 122.0, "depart": 0.0,   "routeId": "R_I" }
       ]
     },
     {
@@ -32,13 +44,27 @@
       "direction": 1,
       "startStation": "TJ",
       "endStation": "BJN",
-      "turnaround": 60.0,
+      "turnaround": 25.0,
       "loop": true,
       "stops": [
-        { "stationId": "TJ",  "arrive": 0.0,   "depart": 60.0,  "routeId": "R_I" },
-        { "stationId": "WQ",  "arrive": 140.0, "depart": 150.0, "routeId": "R_I" },
-        { "stationId": "YZ",  "arrive": 230.0, "depart": 240.0, "routeId": "R_I" },
-        { "stationId": "BJN", "arrive": 320.0, "depart": 0.0,   "routeId": "R_I" }
+        { "stationId": "TJ",  "arrive": 0.0,   "depart": 25.0,  "routeId": "R_I" },
+        { "stationId": "WQ",  "arrive": 63.0,  "depart": 69.0,  "routeId": "R_I" },
+        { "stationId": "YZ",  "arrive": 103.0, "depart": 109.0, "routeId": "R_I" },
+        { "stationId": "BJN", "arrive": 147.0, "depart": 0.0,   "routeId": "R_I" }
+      ]
+    },
+    {
+      "trainNo": "G1003",
+      "direction": 0,
+      "startStation": "BJN",
+      "endStation": "TJ",
+      "turnaround": 25.0,
+      "loop": true,
+      "stops": [
+        { "stationId": "BJN", "arrive": 0.0,   "depart": 55.0,  "routeId": "R_I" },
+        { "stationId": "YZ",  "arrive": 93.0,  "depart": 99.0,  "routeId": "R_I" },
+        { "stationId": "WQ",  "arrive": 133.0, "depart": 139.0, "routeId": "R_I" },
+        { "stationId": "TJ",  "arrive": 177.0, "depart": 0.0,   "routeId": "R_I" }
       ]
     }
   ]
