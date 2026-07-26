@@ -85,57 +85,10 @@ namespace RailTwin.EditorTools
 
         static void ConfigureRoutes(RouteManager rm)
         {
-            // 进路1：X→S1 I道接车进路（正线，绿灯）
-            var r1 = new RouteDef
-            {
-                routeId = "R_I",
-                routeName = "X→S1（I道接车进路）",
-                startSignalId = "X",
-                aspect = SignalAspect.Green,
-                sectionIds = new List<string> { "JG", "1DG", "IIG", "2DG" },
-                turnoutReqs = new List<TurnoutReq>
-                {
-                    new TurnoutReq { turnoutId = "T1", position = TurnoutPosition.Normal },
-                    new TurnoutReq { turnoutId = "T2", position = TurnoutPosition.Normal },
-                },
-                trainPath = new List<Vector3>
-                {
-                    new Vector3(-85f, 0f, 0f),
-                    new Vector3(-55f, 0f, 0f),
-                    new Vector3(-25f, 0f, 0f),
-                    new Vector3(25f, 0f, 0f),
-                    new Vector3(55f, 0f, 0f),
-                    new Vector3(85f, 0f, 0f),
-                },
-            };
-
-            // 进路2：X→S2 1G接车进路（侧线，黄灯）
-            var r2 = new RouteDef
-            {
-                routeId = "R_1G",
-                routeName = "X→S2（1G接车进路）",
-                startSignalId = "X",
-                aspect = SignalAspect.Yellow,
-                sectionIds = new List<string> { "JG", "1DG", "1G", "2DG" },
-                turnoutReqs = new List<TurnoutReq>
-                {
-                    new TurnoutReq { turnoutId = "T1", position = TurnoutPosition.Reverse },
-                    new TurnoutReq { turnoutId = "T2", position = TurnoutPosition.Reverse },
-                },
-                trainPath = new List<Vector3>
-                {
-                    new Vector3(-85f, 0f, 0f),
-                    new Vector3(-55f, 0f, 0f),
-                    new Vector3(-38f, 0f, 0f),
-                    new Vector3(-20f, 0f, -8f),
-                    new Vector3(20f, 0f, -8f),
-                    new Vector3(38f, 0f, 0f),
-                    new Vector3(55f, 0f, 0f),
-                    new Vector3(85f, 0f, 0f),
-                },
-            };
-
-            rm.routes = new List<RouteDef> { r1, r2 };
+            // 进路表外置：Assets/Resources/Data/Station_DigitalTwin.json
+            // （routes 数组顺序即 RouteManager.routes 顺序，Verifier 依赖 index 0=I道 / 1=1G）
+            var layout = StationLayoutLoader.Load();
+            rm.routes = layout.routes.ConvertAll(StationLayoutLoader.ToRouteDef);
         }
     }
 }

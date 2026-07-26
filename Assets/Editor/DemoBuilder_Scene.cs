@@ -10,20 +10,16 @@ namespace RailTwin.EditorTools
         static void BuildTrackLayout()
         {
             var root = new GameObject("Tracks").transform;
+            // 站场布局数据外置：改 Assets/Resources/Data/Station_DigitalTwin.json 即可调整站形
+            var layout = StationLayoutLoader.Load();
 
-            // 视觉轨道（非区段）：两端延伸 + 两条道岔斜线
-            // （东西到发线延至±125：复兴号34m编组在西端-85待发/东端+85到达时全程在轨）
-            CreateRailVisual(root, V(-125f, 0f), V(-70f, 0f));
-            CreateRailVisual(root, V(50f, 0f), V(125f, 0f));
-            CreateRailVisual(root, V(-30f, 0f), V(-10f, -8f));   // 1#道岔侧线斜股
-            CreateRailVisual(root, V(10f, -8f), V(30f, 0f));     // 2#道岔侧线斜股
+            // 视觉轨道（非区段）：两端延伸 + 道岔斜线
+            foreach (var rv in layout.railVisuals)
+                CreateRailVisual(root, V(rv.from.x, rv.from.z), V(rv.to.x, rv.to.z));
 
             // 轨道区段（含状态光带与点击碰撞体）
-            CreateSection(root, "JG",  "接近区段 JG",   V(-70f, 0f),  V(-50f, 0f));
-            CreateSection(root, "1DG", "道岔区段 1DG",  V(-50f, 0f),  V(-30f, 0f));
-            CreateSection(root, "IIG", "I道股道 IIG",   V(-30f, 0f),  V(30f, 0f));
-            CreateSection(root, "2DG", "道岔区段 2DG",  V(30f, 0f),   V(50f, 0f));
-            CreateSection(root, "1G",  "1G侧线股道 1G", V(-10f, -8f), V(10f, -8f));
+            foreach (var s in layout.sections)
+                CreateSection(root, s.id, s.name, V(s.from.x, s.from.z), V(s.to.x, s.to.z));
         }
 
         static void CreateRailVisual(Transform parent, Vector3 from, Vector3 to)
@@ -105,13 +101,12 @@ namespace RailTwin.EditorTools
         static void BuildTurnouts()
         {
             var root = new GameObject("Turnouts").transform;
-            // 1#道岔：I道(定位)/1G(反位)，位于西咽喉
-            CreateTurnout(root, "T1", "1#道岔", new Vector3(-30f, 0f, 0f));
-            // 2#道岔：I道(定位)/1G(反位)，位于东咽喉
-            CreateTurnout(root, "T2", "2#道岔", new Vector3(30f, 0f, 0f));
+            var layout = StationLayoutLoader.Load();
+            foreach (var t in layout.turnouts)
+                CreateTurnout(root, t.id, t.name, new Vector3(t.pos.x, 0f, t.pos.z), t.reverseAngle);
         }
 
-        static void CreateTurnout(Transform parent, string id, string name, Vector3 pos)
+        static void CreateTurnout(Transform parent, string id, string name, Vector3 pos, float reverseAngle = 7f)
         {
             var go = new GameObject($"Turnout_{id}");
             go.transform.SetParent(parent, false);
@@ -136,7 +131,7 @@ namespace RailTwin.EditorTools
             t.deviceId = id;
             t.deviceName = name;
             t.pointRail = pivot.transform;
-            t.reverseAngle = 7f;
+            t.reverseAngle = reverseAngle;
 
             var hl = go.AddComponent<Highlightable>();
             hl.targets = new[] { bed.GetComponent<Renderer>() };
@@ -148,17 +143,17 @@ namespace RailTwin.EditorTools
         static void BuildSignals()
         {
             var root = new GameObject("Signals").transform;
-            CreateSignal(root, "X",  "进站信号机 X",   new Vector3(-48f, 0f, 2.5f));
-            CreateSignal(root, "S1", "出站信号机 S1",  new Vector3(46f, 0f, 2.5f));
-            CreateSignal(root, "S2", "出站信号机 S2",  new Vector3(46f, 0f, -5.5f));
+            var layout = StationLayoutLoader.Load();
+            foreach (var s in layout.signals)
+                CreateSignal(root, s.id, s.name, new Vector3(s.pos.x, s.pos.y, s.pos.z), s.rotationY);
         }
 
-        static void CreateSignal(Transform parent, string id, string name, Vector3 pos)
+        static void CreateSignal(Transform parent, string id, string name, Vector3 pos, float rotationY = 270f)
         {
             var go = new GameObject($"Signal_{id}");
             go.transform.SetParent(parent, false);
             go.transform.position = pos;
-            go.transform.rotation = Quaternion.Euler(0f, 270f, 0f); // 面向来车方向(-X)
+            go.transform.rotation = Quaternion.Euler(0f, rotationY, 0f); // 面向来车方向(-X)
 
             // 基础 + 机柱 + 灯箱
             var baseGo = Cube("Base", pos + Vector3.up * 0.25f, new Vector3(0.9f, 0.5f, 0.9f), M_Platform, go.transform);

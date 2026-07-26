@@ -1,0 +1,68 @@
+{
+  "stationId": "SZLZ",
+  "stationName": "数字孪生站",
+  "railVisuals": [
+    { "from": { "x": -125.0, "z": 0.0 }, "to": { "x": -70.0, "z": 0.0 }, "note": "西端到发线延伸" },
+    { "from": { "x": 50.0, "z": 0.0 }, "to": { "x": 125.0, "z": 0.0 }, "note": "东端到发线延伸" },
+    { "from": { "x": -30.0, "z": 0.0 }, "to": { "x": -10.0, "z": -8.0 }, "note": "1#道岔侧线斜股" },
+    { "from": { "x": 10.0, "z": -8.0 }, "to": { "x": 30.0, "z": 0.0 }, "note": "2#道岔侧线斜股" }
+  ],
+  "sections": [
+    { "id": "JG",  "name": "接近区段 JG",   "from": { "x": -70.0, "z": 0.0 },  "to": { "x": -50.0, "z": 0.0 } },
+    { "id": "1DG", "name": "道岔区段 1DG",  "from": { "x": -50.0, "z": 0.0 },  "to": { "x": -30.0, "z": 0.0 } },
+    { "id": "IIG", "name": "I道股道 IIG",   "from": { "x": -30.0, "z": 0.0 },  "to": { "x": 30.0, "z": 0.0 } },
+    { "id": "2DG", "name": "道岔区段 2DG",  "from": { "x": 30.0, "z": 0.0 },   "to": { "x": 50.0, "z": 0.0 } },
+    { "id": "1G",  "name": "1G侧线股道 1G", "from": { "x": -10.0, "z": -8.0 }, "to": { "x": 10.0, "z": -8.0 } }
+  ],
+  "turnouts": [
+    { "id": "T1", "name": "1#道岔", "pos": { "x": -30.0, "z": 0.0 }, "reverseAngle": 7.0 },
+    { "id": "T2", "name": "2#道岔", "pos": { "x": 30.0, "z": 0.0 },  "reverseAngle": 7.0 }
+  ],
+  "signals": [
+    { "id": "X",  "name": "进站信号机 X",  "pos": { "x": -48.0, "y": 0.0, "z": 2.5 },  "rotationY": 270.0 },
+    { "id": "S1", "name": "出站信号机 S1", "pos": { "x": 46.0, "y": 0.0, "z": 2.5 },   "rotationY": 270.0 },
+    { "id": "S2", "name": "出站信号机 S2", "pos": { "x": 46.0, "y": 0.0, "z": -5.5 },  "rotationY": 270.0 }
+  ],
+  "routes": [
+    {
+      "routeId": "R_I",
+      "routeName": "X→S1（I道接车进路）",
+      "startSignalId": "X",
+      "aspect": "Green",
+      "sectionIds": [ "JG", "1DG", "IIG", "2DG" ],
+      "turnoutReqs": [
+        { "turnoutId": "T1", "position": "Normal" },
+        { "turnoutId": "T2", "position": "Normal" }
+      ],
+      "trainPath": [
+        { "x": -85.0, "y": 0.0, "z": 0.0 },
+        { "x": -55.0, "y": 0.0, "z": 0.0 },
+        { "x": -25.0, "y": 0.0, "z": 0.0 },
+        { "x": 25.0, "y": 0.0, "z": 0.0 },
+        { "x": 55.0, "y": 0.0, "z": 0.0 },
+        { "x": 85.0, "y": 0.0, "z": 0.0 }
+      ]
+    },
+    {
+      "routeId": "R_1G",
+      "routeName": "X→S2（1G接车进路）",
+      "startSignalId": "X",
+      "aspect": "Yellow",
+      "sectionIds": [ "JG", "1DG", "1G", "2DG" ],
+      "turnoutReqs": [
+        { "turnoutId": "T1", "position": "Reverse" },
+        { "turnoutId": "T2", "position": "Reverse" }
+      ],
+      "trainPath": [
+        { "x": -85.0, "y": 0.0, "z": 0.0 },
+        { "x": -55.0, "y": 0.0, "z": 0.0 },
+        { "x": -38.0, "y": 0.0, "z": 0.0 },
+        { "x": -20.0, "y": 0.0, "z": -8.0 },
+        { "x": 20.0, "y": 0.0, "z": -8.0 },
+        { "x": 38.0, "y": 0.0, "z": 0.0 },
+        { "x": 55.0, "y": 0.0, "z": 0.0 },
+        { "x": 85.0, "y": 0.0, "z": 0.0 }
+      ]
+    }
+  ]
+}

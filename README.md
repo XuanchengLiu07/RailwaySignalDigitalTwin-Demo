@@ -114,7 +114,8 @@ Assets/
 │   ├── Interaction/    射线点击、高亮、轨道相机、TrainCamera 列车三视角
 │   ├── UI/             大屏面板管理、LinkagePanel 第5栏目、日志、时钟
 │   ├── Weather/        天气API服务
-│   └── Data/           书籍配套天气数据类（WeatherData/Result/Realtime/Future/Wid）
+│   └── Data/           书籍配套天气数据类 + StationLayoutData（站场布局DTO与JSON加载器）
+├── Resources/Data/     站场布局数据（Station_DigitalTwin.json：区段/道岔/信号机/进路表，扩站改站只改此文件）
 ├── Editor/             一键搭建脚本（DemoBuilder_* 完整站场含联动演示区与CR400AF / BasicSceneBuilder 基础场景 / BasicPlayVerifier+LinkagePlayVerifier 自动验证）
 └── Art/                材质、天空盒(sky.hdr)、大屏横幅(banner.png)
 ```
