@@ -1,0 +1,45 @@
+{
+  "lineId": "JJ",
+  "lineName": "京津城际（教学简化虚构版）",
+  "stations": [
+    { "stationId": "BJN", "stationName": "北京南", "chainage": 0.0,    "layoutResource": "Data/Station_DigitalTwin" },
+    { "stationId": "YZ",  "stationName": "亦庄",   "chainage": 400.0,  "layoutResource": "Data/Station_DigitalTwin" },
+    { "stationId": "WQ",  "stationName": "武清",   "chainage": 900.0,  "layoutResource": "Data/Station_DigitalTwin" },
+    { "stationId": "TJ",  "stationName": "天津",   "chainage": 1500.0, "layoutResource": "Data/Station_DigitalTwin" }
+  ],
+  "blocks": [
+    { "blockId": "BJN-YZ", "fromStation": "BJN", "toStation": "YZ", "length": 400.0, "maxSpeed": 15.0 },
+    { "blockId": "YZ-WQ",  "fromStation": "YZ",  "toStation": "WQ", "length": 500.0, "maxSpeed": 15.0 },
+    { "blockId": "WQ-TJ",  "fromStation": "WQ",  "toStation": "TJ", "length": 600.0, "maxSpeed": 15.0 }
+  ],
+  "timetable": [
+    {
+      "trainNo": "G1001",
+      "direction": 0,
+      "startStation": "BJN",
+      "endStation": "TJ",
+      "turnaround": 60.0,
+      "loop": true,
+      "stops": [
+        { "stationId": "BJN", "arrive": 0.0,   "depart": 60.0,  "routeId": "R_I" },
+        { "stationId": "YZ",  "arrive": 120.0, "depart": 130.0, "routeId": "R_I" },
+        { "stationId": "WQ",  "arrive": 210.0, "depart": 220.0, "routeId": "R_I" },
+        { "stationId": "TJ",  "arrive": 300.0, "depart": 0.0,   "routeId": "R_I" }
+      ]
+    },
+    {
+      "trainNo": "G2002",
+      "direction": 1,
+      "startStation": "TJ",
+      "endStation": "BJN",
+      "turnaround": 60.0,
+      "loop": true,
+      "stops": [
+        { "stationId": "TJ",  "arrive": 0.0,   "depart": 60.0,  "routeId": "R_I" },
+        { "stationId": "WQ",  "arrive": 140.0, "depart": 150.0, "routeId": "R_I" },
+        { "stationId": "YZ",  "arrive": 230.0, "depart": 240.0, "routeId": "R_I" },
+        { "stationId": "BJN", "arrive": 320.0, "depart": 0.0,   "routeId": "R_I" }
+      ]
+    }
+  ]
+}
