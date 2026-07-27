@@ -155,13 +155,13 @@ namespace RailTwin.EditorTools
             M_LsRail = Mat("Rail", new Color(0.55f, 0.57f, 0.60f), 0.9f, 0.7f);
             M_LsBallast = Mat("Ballast", new Color(0.35f, 0.34f, 0.33f), 0f, 0.3f);
             M_LsSleeper = Mat("Sleeper", new Color(0.30f, 0.27f, 0.24f), 0f, 0.3f);
-            M_LsGroundA = Mat("LsGroundA", new Color(0.32f, 0.45f, 0.26f), 0f, 0.25f);
-            M_LsGroundB = Mat("LsGroundB", new Color(0.38f, 0.50f, 0.30f), 0f, 0.25f);
-            M_LsPlatform = Mat("Platform", new Color(0.62f, 0.62f, 0.64f), 0f, 0.4f);
-            M_LsPlatformEdge = Mat("PlatformEdge", new Color(0.92f, 0.92f, 0.92f), 0f, 0.5f);
-            M_LsCanopy = Mat("Canopy", new Color(0.75f, 0.78f, 0.82f), 0.3f, 0.5f);
-            M_LsPillar = Mat("Pillar", new Color(0.50f, 0.52f, 0.55f), 0.6f, 0.5f);
-            M_LsBuilding = Mat("LsBuilding", new Color(0.70f, 0.72f, 0.76f), 0.1f, 0.5f);
+            M_LsGroundA = Mat("LsGroundA", new Color(0.22f, 0.33f, 0.17f), 0f, 0.15f);
+            M_LsGroundB = Mat("LsGroundB", new Color(0.27f, 0.38f, 0.21f), 0f, 0.15f);
+            M_LsPlatform = Mat("Platform", new Color(0.45f, 0.45f, 0.47f), 0f, 0.25f);
+            M_LsPlatformEdge = Mat("PlatformEdge", new Color(0.80f, 0.80f, 0.78f), 0f, 0.3f);
+            M_LsCanopy = Mat("Canopy", new Color(0.42f, 0.45f, 0.50f), 0.05f, 0.25f);
+            M_LsPillar = Mat("Pillar", new Color(0.38f, 0.40f, 0.42f), 0.2f, 0.3f);
+            M_LsBuilding = Mat("LsBuilding", new Color(0.38f, 0.41f, 0.46f), 0.1f, 0.2f);
             M_LsGlass = Mat("LsGlass", new Color(0.45f, 0.65f, 0.80f), 0.8f, 0.9f);
             M_LsTree = Mat("Tree", new Color(0.20f, 0.42f, 0.18f), 0f, 0.3f);
             M_LsTrunk = Mat("Trunk", new Color(0.32f, 0.24f, 0.16f), 0f, 0.3f);
@@ -419,21 +419,20 @@ namespace RailTwin.EditorTools
             // 屋顶（中间留采光带）
             KillCol(Cube("HallRoofL", pos + new Vector3(-20f, hallH, -4f), new Vector3(50f, 0.3f, hallZ), M_LsBuilding, go.transform));
             KillCol(Cube("HallRoofR", pos + new Vector3(20f, hallH, -4f), new Vector3(50f, 0.3f, hallZ), M_LsBuilding, go.transform));
-            // 内部照明（沿 x 方向每 15m 一盏，挂在屋顶下，照亮站台与股道；高强度确保亮如真实车站）
-            for (int i = -2; i <= 2; i++)
+            // 内部照明（3 盏弱光吊灯，封闭站房内低强度避免过曝；能看见灯即可，照亮靠外部天光）
+            for (int i = -1; i <= 1; i++)
             {
-                var lightPos = pos + new Vector3(i * 15f, hallH - 2f, -4f);
+                var lightPos = pos + new Vector3(i * 20f, hallH - 2f, -4f);
                 var lamp = Sphere($"Lamp{i}", lightPos, 0.5f, M_LsLamp, go.transform);
                 KillCol(lamp);
-                // 点光源（高强度大范围，真实高铁站房亮度）
                 var lightGo = new GameObject($"Light{i}");
                 lightGo.transform.SetParent(go.transform, false);
                 lightGo.transform.position = lightPos;
                 var pl = lightGo.AddComponent<Light>();
                 pl.type = LightType.Point;
                 pl.color = new Color(1f, 0.97f, 0.90f);
-                pl.intensity = 1.2f;
-                pl.range = 20f;
+                pl.intensity = 0.5f;
+                pl.range = 12f;
                 pl.shadows = LightShadows.None;
             }
             // 站名大字（站房正面外侧，yaw=180° 面向 -Z 朝外可见）

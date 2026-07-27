@@ -210,8 +210,8 @@ namespace RailTwin
             RenderSettings.fog = true;
             RenderSettings.fogColor = new Color(0.55f, 0.62f, 0.70f);
             RenderSettings.fogMode = FogMode.Linear;
-            RenderSettings.fogStartDistance = 60f;
-            RenderSettings.fogEndDistance = 380f;
+            RenderSettings.fogStartDistance = 120f;   // 放宽雾效：60→120 避免远景全糊成白
+            RenderSettings.fogEndDistance = 600f;     // 380→600
 
             // 禁用 Fill Light（补光），只保留主 Directional Light，避免双灯叠加过曝
             foreach (var l in FindObjectsByType<Light>(FindObjectsInactive.Include, FindObjectsSortMode.None))
@@ -224,7 +224,7 @@ namespace RailTwin
                     break;
                 }
             }
-            // 调暗主光与环境光
+            // 调暗主光与环境光（主光 1.8×0.5=0.9，关掉补光后总强度 0.9 vs 原 2.4，彻底压过曝）
             if (sunLight == null)
             {
                 sunLight = RenderSettings.sun;
@@ -235,10 +235,10 @@ namespace RailTwin
             if (sunLight != null)
             {
                 if (savedSunIntensity < 0f) savedSunIntensity = sunLight.intensity;
-                sunLight.intensity = savedSunIntensity * 0.72f;
+                sunLight.intensity = savedSunIntensity * 0.5f;
             }
             savedAmbient = RenderSettings.ambientIntensity;
-            RenderSettings.ambientIntensity = savedAmbient * 0.85f;
+            RenderSettings.ambientIntensity = savedAmbient * 0.75f;
 
             // 重置仿真时钟：打开第七板块时 G1001 从起点重新发车，避免 SimTime 已跑很久导致列车"提前"到达中间站
             if (NetworkSimHub.Instance != null && NetworkSimHub.Instance.Ready)
@@ -450,12 +450,13 @@ namespace RailTwin
             }
 
             // 视角切换按钮（全事件创建）
-            if (ViewMode == 0) DrawBtnHighlight(w - 360, 14, 100, 28);
-            if (ViewMode == 1) DrawBtnHighlight(w - 252, 14, 100, 28);
-            if (ViewMode == 2) DrawBtnHighlight(w - 144, 14, 100, 28);
-            if (GUI.Button(new Rect(w - 360, 14, 100, 28), "全线图", stBtn)) SetViewMode(0);
-            if (GUI.Button(new Rect(w - 252, 14, 100, 28), "列车跟随", stBtn)) { waitingStation = -1; SetViewMode(1); }
-            if (GUI.Button(new Rect(w - 144, 14, 100, 28), "车头展望", stBtn)) { waitingStation = -1; SetViewMode(2); }
+            if (ViewMode == 0) DrawBtnHighlight(w - 468, 14, 100, 28);
+            if (ViewMode == 1) DrawBtnHighlight(w - 360, 14, 100, 28);
+            if (ViewMode == 2) DrawBtnHighlight(w - 252, 14, 100, 28);
+            if (GUI.Button(new Rect(w - 468, 14, 100, 28), "全线图", stBtn)) SetViewMode(0);
+            if (GUI.Button(new Rect(w - 360, 14, 100, 28), "列车跟随", stBtn)) { waitingStation = -1; SetViewMode(1); }
+            if (GUI.Button(new Rect(w - 252, 14, 100, 28), "车头展望", stBtn)) { waitingStation = -1; SetViewMode(2); }
+            if (GUI.Button(new Rect(w - 144, 14, 100, 28), "退出", stBtn)) Close();
 
             // 班次向导常显：任何时刻都能选站、看到站倒计时（运行中选站=飞往站台等车）
             DrawGuide(w, h);
@@ -632,12 +633,13 @@ namespace RailTwin
             }
 
             // 视角切换按钮（全事件）
-            if (ViewMode == 0) DrawBtnHighlight(w - 360, 14, 100, 28);
-            if (ViewMode == 1) DrawBtnHighlight(w - 252, 14, 100, 28);
-            if (ViewMode == 2) DrawBtnHighlight(w - 144, 14, 100, 28);
-            if (GUI.Button(new Rect(w - 360, 14, 100, 28), "全线图", stBtn)) SetViewMode(0);
-            if (GUI.Button(new Rect(w - 252, 14, 100, 28), "列车跟随", stBtn)) { waitingStation = -1; SetViewMode(1); }
-            if (GUI.Button(new Rect(w - 144, 14, 100, 28), "车头展望", stBtn)) { waitingStation = -1; SetViewMode(2); }
+            if (ViewMode == 0) DrawBtnHighlight(w - 468, 14, 100, 28);
+            if (ViewMode == 1) DrawBtnHighlight(w - 360, 14, 100, 28);
+            if (ViewMode == 2) DrawBtnHighlight(w - 252, 14, 100, 28);
+            if (GUI.Button(new Rect(w - 468, 14, 100, 28), "全线图", stBtn)) SetViewMode(0);
+            if (GUI.Button(new Rect(w - 360, 14, 100, 28), "列车跟随", stBtn)) { waitingStation = -1; SetViewMode(1); }
+            if (GUI.Button(new Rect(w - 252, 14, 100, 28), "车头展望", stBtn)) { waitingStation = -1; SetViewMode(2); }
+            if (GUI.Button(new Rect(w - 144, 14, 100, 28), "退出", stBtn)) Close();
 
             // 班次向导常显（2D 主视图同样可选站、看到站倒计时）
             DrawGuide(w, h);
