@@ -93,6 +93,22 @@ namespace RailTwin
             foreach (var st in trains) TickTrain(st);
         }
 
+        /// <summary>重置仿真时钟与所有列车到初始状态（打开第七板块时调用，确保 G1001 从起点重新发车）</summary>
+        public void Reset()
+        {
+            SimTime = 0f;
+            foreach (var st in trains)
+            {
+                st.legIndex = 0;
+                st.stateUntil = st.plan.stops.Count > 0 ? st.plan.stops[0].depart : 0f;
+                st.turnaround = false;
+                st.snapshot.stateText = "待发车";
+                st.snapshot.currentBlock = null;
+                st.snapshot.locationText = StationName(st.plan.stops.Count > 0 ? st.plan.stops[0].stationId : "");
+                st.snapshot.pos = StationPos(st.plan.stops.Count > 0 ? st.plan.stops[0].stationId : "", st.plan.direction);
+            }
+        }
+
         /// <summary>区间是否被占用（供全线图区间红光带着色）</summary>
         public bool BlockOccupied(string blockId)
         {
@@ -122,6 +138,94 @@ namespace RailTwin
             for (int i = 0; i <= samples; i++)
                 result.Add(EvalAt(net.downPath, downCum, Mathf.Lerp(s0, s1, i / (float)samples)));
             return result;
+        }
+
+        // ================= 3D 驱动与站点选择接口（增量） =================
+
+        /// <summary>弧长→3D 世界点（y=0），供 3D 列车驱动定位</summary>
+        public Vector3 PosAt(float s, int dir)
+        {
+            var path = dir == 0 ? net.downPath : net.upPath;
+            var cum = dir == 0 ? downCum : upCum;
+            var p = EvalAt(path, cum, s);
+            return new Vector3(p.x, 0f, p.y);
+        }
+
+        /// <summary>弧长→切线方向（前后 0.5m 差分），供车头朝向参考</summary>
+        public Vector3 DirAt(float s, int dir)
+        {
+            var a = PosAt(s - 0.5f, dir);
+            var b = PosAt(s + 0.5f, dir);
+            var d = b - a;
+            d.y = 0f;
+            return d.sqrMagnitude > 0.0001f ? d.normalized : Vector3.right;
+        }
+
+        /// <summary>该方向折线总弧长</summary>
+        public float Length(int dir)
+        {
+            var cum = dir == 0 ? downCum : upCum;
+            return cum.Length > 0 ? cum[cum.Length - 1] : 0f;
+        }
+
+        /// <summary>第 i 列仿真车当前弧长（2D/3D 同源关键）：由快照 pos 反投影到对应方向折线</summary>
+        public float TrainS(int trainIndex)
+        {
+            if (trainIndex < 0 || trainIndex >= trains.Count) return 0f;
+            var st = trains[trainIndex];
+            var path = st.plan.direction == 0 ? net.downPath : net.upPath;
+            var cum = st.plan.direction == 0 ? downCum : upCum;
+            return ProjectS(path, cum, st.snapshot.pos);
+        }
+
+        /// <summary>第 i 列仿真车当前方向（0=下行 1=上行）</summary>
+        public int TrainDirection(int trainIndex)
+        {
+            if (trainIndex < 0 || trainIndex >= trains.Count) return 0;
+            return trains[trainIndex].plan.direction;
+        }
+
+        /// <summary>
+        /// 第 i 列仿真车沿弧长的运动方向符号：+1=s 递增（向下游），-1=s 递减。
+        /// 上行列车（天津→北京南）stops 弧长递减，运行方向为弧长负方向——
+        /// 供 3D 驱动首帧定向（车头朝向 = DirAt × MotionSign）。
+        /// </summary>
+        public float MotionSign(int trainIndex)
+        {
+            if (trainIndex < 0 || trainIndex >= trains.Count) return 1f;
+            var st = trains[trainIndex];
+            var stops = st.plan.stops;
+            if (stops.Count < 2) return 1f;
+            int li = Mathf.Min(st.legIndex, stops.Count - 2);
+            var sTable = st.plan.direction == 0 ? downS : upS;
+            float s0 = sTable.TryGetValue(stops[li].stationId, out var a) ? a : 0f;
+            float s1 = sTable.TryGetValue(stops[li + 1].stationId, out var b) ? b : s0;
+            return s1 >= s0 ? 1f : -1f;
+        }
+
+        /// <summary>站点选择数据源：一站的到发时刻快照</summary>
+        public struct StopInfo
+        {
+            public string stationId;
+            public string stationName;
+            public float arrive;
+            public float depart;
+        }
+
+        /// <summary>第 i 列仿真车当前行程的停站时刻表（供班次向导列出到发倒计时）</summary>
+        public List<StopInfo> GetSchedule(int trainIndex)
+        {
+            var list = new List<StopInfo>();
+            if (trainIndex < 0 || trainIndex >= trains.Count) return list;
+            foreach (var st in trains[trainIndex].plan.stops)
+                list.Add(new StopInfo
+                {
+                    stationId = st.stationId,
+                    stationName = StationName(st.stationId),
+                    arrive = st.arrive,
+                    depart = st.depart,
+                });
+            return list;
         }
 
         // ================= 内部逻辑 =================

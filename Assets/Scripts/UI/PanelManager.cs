@@ -84,6 +84,8 @@ namespace RailTwin
                 cb.selectedColor = cb.highlightedColor;
                 btn.colors = cb;
             }
+
+            RaisePanelSwitched(index);   // 通知外部板块（第七板块切走时自动关闭）
         }
 
         /// <summary>点击场景设备后：切到设备交互面板并显示属性</summary>
@@ -92,5 +94,41 @@ namespace RailTwin
             SwitchPanel(2);
             if (interactPanel != null) interactPanel.ShowDevice(device);
         }
+
+        // ================= 增量 API（第七板块等外部板块接入，既有逻辑零改动） =================
+
+        /// <summary>面板切换事件：SwitchPanel 末尾触发，参数为面板下标。供外部板块（如第七板块）在用户切走时自动关闭</summary>
+        public event System.Action<int> OnPanelSwitched;
+
+        /// <summary>
+        /// 运行时注册外部菜单项（克隆 menuButtons[0] 样式实例化到菜单容器，排在既有菜单之后）。
+        /// 纯增量：不改 panels/menuButtons 序列化数组，既有五板块零行为变化。
+        /// 返回新按钮（供外部板块高亮管理）。
+        /// </summary>
+        public Button RegisterExternalMenu(string label, UnityEngine.Events.UnityAction onClick)
+        {
+            if (menuButtons == null || menuButtons.Length == 0 || menuButtons[0] == null)
+            {
+                Debug.LogWarning("[PanelManager] RegisterExternalMenu 失败：menuButtons 为空");
+                return null;
+            }
+            var template = menuButtons[0];
+            var go = Instantiate(template.gameObject, template.transform.parent);
+            go.name = "MenuBtn_" + label;
+            go.transform.SetAsLastSibling();
+            var btn = go.GetComponent<Button>();
+            var txt = go.GetComponentInChildren<Text>();
+            if (txt != null) txt.text = label;
+            btn.onClick.RemoveAllListeners();
+            if (onClick != null) btn.onClick.AddListener(onClick);
+            // 外部菜单项默认非选中色
+            var cb = btn.colors;
+            cb.normalColor = normalColor;
+            btn.colors = cb;
+            return btn;
+        }
+
+        /// <summary>供外部板块调用：触发面板切换事件（内部 SwitchPanel 末尾统一调用）</summary>
+        void RaisePanelSwitched(int index) => OnPanelSwitched?.Invoke(index);
     }
 }

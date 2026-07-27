@@ -183,7 +183,7 @@ namespace RailTwin.EditorTools
 
                 case 4: // 全线图：等仿真列车在途（首班车 SimTime=10s 始发）
                     {
-                        var sim = GetSim(panel);
+                        var sim = NetworkSimHub.Instance != null ? NetworkSimHub.Instance.Sim : null;
                         if (sim == null) { Fail("路网模拟器未就绪"); return; }
                         int running = 0;
                         foreach (var tr in sim.Trains) if (tr.Running) running++;
@@ -192,7 +192,7 @@ namespace RailTwin.EditorTools
                             if (t - phaseT > 30f) { Fail($"全线图 30s 内无在途仿真列车（SimTime={sim.SimTime:F0}s）"); return; }
                             return;   // 等待首班车始发
                         }
-                        if (sim.Trains.Count < 3) { Fail($"仿真列车数异常（{sim.Trains.Count}）"); return; }
+                        if (sim.Trains.Count < 2) { Fail($"仿真列车数异常（{sim.Trains.Count}）"); return; }
                         Debug.Log($"[Verify] >>> 全线运行图在途列车 {running} 列（共 {sim.Trains.Count} 列，SimTime={sim.SimTime:F0}s）");
                         ScreenCapture.CaptureScreenshot("Screenshots/Dispatch_3_全线运行图.png");
                         panel.SetView(0);
@@ -251,13 +251,6 @@ namespace RailTwin.EditorTools
             foreach (var tr in rm.trains)
                 if (tr != null && tr.gameObject.activeSelf) return tr;
             return null;
-        }
-
-        static NetworkSimulator GetSim(DispatchRoomPanel panel)
-        {
-            var f = typeof(DispatchRoomPanel).GetField("sim",
-                System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Instance);
-            return f?.GetValue(panel) as NetworkSimulator;
         }
 
         static void Fail(string msg)

@@ -41,9 +41,11 @@ namespace RailTwin
 
         // ===== 数据与引用 =====
         StationLayoutData layout;
-        NetworkSimulator sim;
         Canvas canvas;
         CameraController camCtl;
+
+        /// <summary>路网模拟器：从全局 Hub 订阅（与第七板块 3D 仿真同源）</summary>
+        NetworkSimulator sim => NetworkSimHub.Instance != null ? NetworkSimHub.Instance.Sim : null;
 
         // ===== 绘制资源 =====
         Texture2D circleTex, glowTex;
@@ -83,16 +85,13 @@ namespace RailTwin
             Instance = this;
             try { layout = StationLayoutLoader.Load(); }
             catch (System.Exception e) { Debug.LogWarning("[控制室] 站场数据加载失败：" + e.Message); }
-            try { sim = new NetworkSimulator(LineNetworkLoader.Load()); }
-            catch (System.Exception e) { Debug.LogWarning("[控制室] 路网数据加载失败：" + e.Message); }
             circleTex = MakeCircle(64, 10f);
             glowTex = MakeCircle(64, 2.2f);
         }
 
         void Update()
         {
-            // 路网仿真时钟常走：任何时刻打开全线图，列车都在正常周转
-            sim?.Tick(Time.deltaTime);
+            // 仿真时钟由 NetworkSimHub 统一推进（2D/3D 同源），此处不再 Tick
 
             if (Input.GetKeyDown(KeyCode.F11))
             {
@@ -212,10 +211,15 @@ namespace RailTwin
 
             EnsureStyles();
             HandleClick();
+
+            // 按钮控件必须全事件创建（IMGUI 按钮在 MouseDown 设 hotControl、MouseUp 才返回 true），
+            // 否则点击判定失效——此前「全线运行图/退出」点不开即此因
+            float w = Screen.width, h = Screen.height;
+            DrawTopBar(w);
+
             if (Event.current.type != EventType.Repaint) return;
 
             Hotspots.Clear();
-            float w = Screen.width, h = Screen.height;
 
             // 全屏深色底
             var old = GUI.color;
@@ -223,7 +227,6 @@ namespace RailTwin
             GUI.DrawTexture(new Rect(0, 0, w, h), Texture2D.whiteTexture);
             GUI.color = old;
 
-            DrawTopBar(w);
             var area = new Rect(28, 82, w - 56, h - 82 - 48);
             if (View == 0) DrawStation(area);
             else DrawNetwork(area);
@@ -235,30 +238,40 @@ namespace RailTwin
         void DrawEntry()
         {
             if (PanelManager.Instance == null) return;   // 非主场景（无大屏）不显示入口
+            if (HsrSimPanel.Instance != null && HsrSimPanel.Instance.IsOpen) return;   // 第七板块开启时不显示（模拟里不需要控制室入口）
             EnsureStyles();
             var r = new Rect(Screen.width - 152, 104, 136, 40);
-            GUI.color = new Color(0.00f, 0.55f, 0.75f, 0.92f);
-            GUI.DrawTexture(r, Texture2D.whiteTexture);
-            GUI.color = Color.white;
+            if (Event.current.type == EventType.Repaint)
+            {
+                GUI.color = new Color(0.00f, 0.55f, 0.75f, 0.92f);
+                GUI.DrawTexture(r, Texture2D.whiteTexture);
+                GUI.color = Color.white;
+            }
             if (GUI.Button(r, "控制室 F11", stBtn))
                 Open();
         }
 
         void DrawTopBar(float w)
         {
-            GUI.color = C_Bar;
-            GUI.DrawTexture(new Rect(0, 0, w, 64), Texture2D.whiteTexture);
-            GUI.color = Color.white;
+            // 纯绘制（DrawTexture/Label）限定 Repaint，避免非绘制事件报错
+            if (Event.current.type == EventType.Repaint)
+            {
+                GUI.color = C_Bar;
+                GUI.DrawTexture(new Rect(0, 0, w, 64), Texture2D.whiteTexture);
+                GUI.color = Color.white;
 
-            GUI.Label(new Rect(24, 6, 700, 32), "高铁站控制室 · 数字孪生站", stTitle);
-            GUI.Label(new Rect(24, 38, 700, 20),
-                View == 0 ? "本站示意图：区段光带 / 信号机灯位 / 道岔位置 / 列车实时状态（与 3D 站场同步）"
-                          : "全线运行图：京津城际（教学简化虚构版）· 上下行分线 · 列车按时刻表运行", stSub);
-            GUI.Label(new Rect(w - 330, 8, 300, 26), System.DateTime.Now.ToString("yyyy-MM-dd HH:mm:ss"), stClock);
+                GUI.Label(new Rect(24, 6, 700, 32), "高铁站控制室 · 数字孪生站", stTitle);
+                GUI.Label(new Rect(24, 38, 700, 20),
+                    View == 0 ? "本站示意图：区段光带 / 信号机灯位 / 道岔位置 / 列车实时状态（与 3D 站场同步）"
+                              : "全线运行图：京津城际（教学简化虚构版）· 上下行分线 · 列车按时刻表运行", stSub);
+                GUI.Label(new Rect(w - 330, 8, 300, 26), System.DateTime.Now.ToString("yyyy-MM-dd HH:mm:ss"), stClock);
 
-            // 视图切换 + 退出（选中态垫高亮色块）
-            if (View == 0) { GUI.color = C_BtnOn; GUI.DrawTexture(new Rect(w - 470, 40, 110, 22), Texture2D.whiteTexture); GUI.color = Color.white; }
-            if (View == 1) { GUI.color = C_BtnOn; GUI.DrawTexture(new Rect(w - 352, 40, 110, 22), Texture2D.whiteTexture); GUI.color = Color.white; }
+                // 选中态垫高亮色块
+                if (View == 0) { GUI.color = C_BtnOn; GUI.DrawTexture(new Rect(w - 470, 40, 110, 22), Texture2D.whiteTexture); GUI.color = Color.white; }
+                if (View == 1) { GUI.color = C_BtnOn; GUI.DrawTexture(new Rect(w - 352, 40, 110, 22), Texture2D.whiteTexture); GUI.color = Color.white; }
+            }
+
+            // 按钮控件全事件创建（点击判定依赖 MouseDown/MouseUp）
             if (GUI.Button(new Rect(w - 470, 40, 110, 22), "本站示意图", stBtn)) View = 0;
             if (GUI.Button(new Rect(w - 352, 40, 110, 22), "全线运行图", stBtn)) View = 1;
             if (GUI.Button(new Rect(w - 126, 40, 100, 22), "退出 ESC", stBtn)) Close();

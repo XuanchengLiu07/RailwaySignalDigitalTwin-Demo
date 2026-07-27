@@ -30,13 +30,13 @@
       "direction": 0,
       "startStation": "BJN",
       "endStation": "TJ",
-      "turnaround": 25.0,
+      "turnaround": 30.0,
       "loop": true,
       "stops": [
         { "stationId": "BJN", "arrive": 0.0,   "depart": 10.0,  "routeId": "R_I" },
-        { "stationId": "YZ",  "arrive": 38.0,  "depart": 44.0,  "routeId": "R_I" },
-        { "stationId": "WQ",  "arrive": 78.0,  "depart": 84.0,  "routeId": "R_I" },
-        { "stationId": "TJ",  "arrive": 122.0, "depart": 0.0,   "routeId": "R_I" }
+        { "stationId": "YZ",  "arrive": 95.0,  "depart": 120.0, "routeId": "R_I" },
+        { "stationId": "WQ",  "arrive": 215.0, "depart": 240.0, "routeId": "R_I" },
+        { "stationId": "TJ",  "arrive": 320.0, "depart": 0.0,   "routeId": "R_I" }
       ]
     },
     {
@@ -44,27 +44,13 @@
       "direction": 1,
       "startStation": "TJ",
       "endStation": "BJN",
-      "turnaround": 25.0,
+      "turnaround": 30.0,
       "loop": true,
       "stops": [
         { "stationId": "TJ",  "arrive": 0.0,   "depart": 25.0,  "routeId": "R_I" },
-        { "stationId": "WQ",  "arrive": 63.0,  "depart": 69.0,  "routeId": "R_I" },
-        { "stationId": "YZ",  "arrive": 103.0, "depart": 109.0, "routeId": "R_I" },
-        { "stationId": "BJN", "arrive": 147.0, "depart": 0.0,   "routeId": "R_I" }
-      ]
-    },
-    {
-      "trainNo": "G1003",
-      "direction": 0,
-      "startStation": "BJN",
-      "endStation": "TJ",
-      "turnaround": 25.0,
-      "loop": true,
-      "stops": [
-        { "stationId": "BJN", "arrive": 0.0,   "depart": 55.0,  "routeId": "R_I" },
-        { "stationId": "YZ",  "arrive": 93.0,  "depart": 99.0,  "routeId": "R_I" },
-        { "stationId": "WQ",  "arrive": 133.0, "depart": 139.0, "routeId": "R_I" },
-        { "stationId": "TJ",  "arrive": 177.0, "depart": 0.0,   "routeId": "R_I" }
+        { "stationId": "WQ",  "arrive": 105.0, "depart": 130.0, "routeId": "R_I" },
+        { "stationId": "YZ",  "arrive": 225.0, "depart": 250.0, "routeId": "R_I" },
+        { "stationId": "BJN", "arrive": 335.0, "depart": 0.0,   "routeId": "R_I" }
       ]
     }
   ]

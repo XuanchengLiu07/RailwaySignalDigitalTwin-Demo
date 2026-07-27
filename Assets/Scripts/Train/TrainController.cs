@@ -18,6 +18,10 @@ namespace RailTwin
         TrackSection currentSection;
         System.Action onArrived;
 
+        // 弦向贴轨：车体朝向 = 车头点到车尾点的弦方向（消除过岔折角横甩出轨）
+        ChordFollower chord;
+        float bodyLength = -1f;   // 延迟测量（激活后渲染包围盒才有效）
+
         /// <summary>列车当前所在区段（供第5栏目联动遥测显示）</summary>
         public TrackSection CurrentSection => currentSection;
 
@@ -33,6 +37,11 @@ namespace RailTwin
                 if (dir.sqrMagnitude > 0.001f)
                     transform.rotation = Quaternion.LookRotation(dir);
             }
+            // 重置弦向轨迹，从起点重新记录
+            if (chord == null) chord = new ChordFollower();
+            chord.Reset();
+            chord.Push(transform.position);
+            if (bodyLength < 0f) bodyLength = ChordFollower.MeasureBodyLength(gameObject);
             StartCoroutine(RunRoutine());
         }
 
@@ -45,11 +54,15 @@ namespace RailTwin
                 while (Vector3.Distance(transform.position, target) > 0.1f)
                 {
                     transform.position = Vector3.MoveTowards(transform.position, target, speed * Time.deltaTime);
-                    Vector3 dir = target - transform.position;
-                    if (dir.sqrMagnitude > 0.001f)
+                    // 弦向贴轨：记录车头轨迹，车体朝向 = 车头到车尾（回退一个车长）的弦方向。
+                    // 位置推进逻辑不变，仅替换原来的 Slerp 滞后转向（过岔折角横甩出轨的根因）
+                    if (chord != null)
                     {
-                        var rot = Quaternion.LookRotation(dir);
-                        transform.rotation = Quaternion.Slerp(transform.rotation, rot, turnSpeed * Time.deltaTime);
+                        chord.Push(transform.position);
+                        var tail = chord.BackPoint(bodyLength * 0.5f);
+                        var rot = ChordFollower.ChordRotation(transform.position, tail);
+                        if (rot != Quaternion.identity)
+                            transform.rotation = rot;
                     }
                     RefreshSection(route.sectionIds);
                     yield return null;
